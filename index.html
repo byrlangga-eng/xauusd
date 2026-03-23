@@ -227,12 +227,43 @@ main{display:grid;grid-template-columns:1fr 410px;gap:14px;padding:14px 18px;pos
 
 /* ===== SIGNAL HISTORY ===== */
 .hist-list{max-height:150px;overflow-y:auto}
-.hist-row{display:flex;align-items:center;gap:7px;padding:5px 11px;border-bottom:1px solid var(--border);font-size:10px}
+.hist-row{display:flex;align-items:flex-start;gap:7px;padding:6px 11px;border-bottom:1px solid var(--border);font-size:10px;position:relative}
 .hist-row:last-child{border:none}
-.hist-tf{font-family:'Orbitron',monospace;font-size:8px;color:var(--gold);width:30px;flex-shrink:0}
-.hist-dir{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;width:36px}
-.hist-price{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);flex:1}
+.hist-tf{font-family:'Orbitron',monospace;font-size:8px;color:var(--gold);width:28px;flex-shrink:0;padding-top:1px}
+.hist-dir{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;width:34px;flex-shrink:0}
+.hist-body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.hist-price{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text2)}
+.hist-price span{color:var(--text)}
+.hist-levels{display:flex;gap:8px;flex-wrap:wrap}
+.hist-lv{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text3)}
+.hist-lv b{font-weight:700}
+.hist-footer{display:flex;align-items:center;gap:6px;margin-top:2px}
 .hist-time{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text3);white-space:nowrap}
+.hist-pnl{font-family:'Share Tech Mono',monospace;font-size:8px;font-weight:700}
+
+/* ===== SIGNAL STATUS BADGES ===== */
+.sig-status{display:inline-flex;align-items:center;gap:4px;font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:.8px;padding:2px 7px;border-radius:10px;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.sig-status.waiting{background:rgba(232,184,75,.15);color:var(--gold);border:1px solid rgba(232,184,75,.25)}
+.sig-status.running{background:rgba(0,180,216,.15);color:var(--accent);border:1px solid rgba(0,180,216,.3);animation:statusPulse 2s infinite}
+.sig-status.tp1hit{background:rgba(0,214,143,.15);color:var(--bull);border:1px solid rgba(0,214,143,.3)}
+.sig-status.tp2hit{background:rgba(0,255,157,.18);color:#00ff9d;border:1px solid rgba(0,255,157,.35);box-shadow:0 0 8px rgba(0,255,157,.2)}
+.sig-status.slhit{background:rgba(255,61,90,.15);color:var(--bear);border:1px solid rgba(255,61,90,.28)}
+.sig-status.invalid{background:rgba(74,101,128,.12);color:var(--neutral);border:1px solid rgba(74,101,128,.2)}
+.sig-status .status-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+@keyframes statusPulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* ===== SIGNAL STATUS on Entry Summary Card ===== */
+.es-status-row{display:flex;align-items:center;gap:6px;padding:4px 9px 5px;background:var(--bg2);border-top:1px solid var(--border);flex-wrap:wrap}
+.es-progress{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;min-width:60px}
+.es-progress-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.es-dist{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text2)}
+
+/* ===== STATUS SUMMARY BAR (top of entry panel) ===== */
+.status-summary-bar{display:flex;gap:6px;padding:7px 11px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center}
+.ssb-item{display:flex;align-items:center;gap:4px;font-size:9px}
+.ssb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ssb-count{font-family:'Orbitron',monospace;font-size:10px;font-weight:700}
+.ssb-label{color:var(--text2)}
 
 /* ===== ALERTS ===== */
 .alert-list{max-height:140px;overflow-y:auto}
@@ -637,6 +668,15 @@ input[type=checkbox]{cursor:pointer;accent-color:var(--accent);width:11px;height
       <div class="sec-ttl">🎯 Entry Signals — All TF</div>
       <div id="entryAliveCount" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text2)">—</div>
     </div>
+    <!-- Status Summary Bar -->
+    <div class="status-summary-bar" id="statusSummaryBar">
+      <div class="ssb-item"><div class="ssb-dot" style="background:var(--accent)"></div><span class="ssb-count" id="ssbRunning" style="color:var(--accent)">0</span><span class="ssb-label">Running</span></div>
+      <div class="ssb-item"><div class="ssb-dot" style="background:var(--gold)"></div><span class="ssb-count" id="ssbWaiting" style="color:var(--gold)">0</span><span class="ssb-label">Waiting</span></div>
+      <div class="ssb-item"><div class="ssb-dot" style="background:var(--bull)"></div><span class="ssb-count" id="ssbTp1" style="color:var(--bull)">0</span><span class="ssb-label">TP1 Hit</span></div>
+      <div class="ssb-item"><div class="ssb-dot" style="background:#00ff9d"></div><span class="ssb-count" id="ssbTp2" style="color:#00ff9d">0</span><span class="ssb-label">TP2 Hit</span></div>
+      <div class="ssb-item"><div class="ssb-dot" style="background:var(--bear)"></div><span class="ssb-count" id="ssbSl" style="color:var(--bear)">0</span><span class="ssb-label">SL Hit</span></div>
+      <div class="ssb-item"><div class="ssb-dot" style="background:var(--neutral)"></div><span class="ssb-count" id="ssbInvalid" style="color:var(--neutral)">0</span><span class="ssb-label">Invalid</span></div>
+    </div>
     <div class="entry-summary-grid" id="entrySummaryGrid">
       <div style="padding:10px;font-size:10px;color:var(--text3);text-align:center">Menunggu data API...</div>
     </div>
@@ -659,9 +699,21 @@ input[type=checkbox]{cursor:pointer;accent-color:var(--accent);width:11px;height
   <div class="panel">
     <div class="sec-hdr">
       <div class="sec-ttl">📜 Signal History</div>
-      <button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear</button>
+      <div style="display:flex;gap:5px;align-items:center">
+        <select class="sel" id="histFilter" onchange="renderHistory()" style="font-size:9px;padding:2px 18px 2px 6px">
+          <option value="all">All</option>
+          <option value="running">🔵 Running</option>
+          <option value="waiting">⏳ Waiting</option>
+          <option value="tp1hit">✅ TP1 Hit</option>
+          <option value="tp2hit">🏆 TP2 Hit</option>
+          <option value="slhit">❌ SL Hit</option>
+          <option value="invalid">⚠️ Invalid</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="updateHistoryOutcomes(S.price);renderHistory()" title="Re-evaluate all open signals">↻</button>
+        <button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear</button>
+      </div>
     </div>
-    <div class="hist-list" id="histList">
+    <div class="hist-list" id="histList" style="max-height:280px">
       <div class="hist-row"><span style="color:var(--text3);font-size:10px">Belum ada sinyal...</span></div>
     </div>
   </div>
@@ -712,6 +764,8 @@ const S = {
   price:null, prevPrice:null, isDark:true, ssURL:null,
   // Chart view state for zoom/pan (#16)
   chartOffset:0, chartZoomCandles:80,
+  // Signal validity tolerance (% from entry price)
+  signalValidPct: 0.015, // 1.5% — beyond this, signal is considered invalid
 };
 
 // ===================================================
@@ -734,9 +788,14 @@ function loadKeys() {
     const k = localStorage.getItem('xau_k'), p = localStorage.getItem('xau_p');
     if (k) { document.getElementById('apiKey').value = atob(k); S.apiKey = atob(k); }
     if (p) { document.getElementById('selProv').value = p; S.provider = p; }
-    // Load history
+    // Load history with backward compat
     const h = localStorage.getItem('xau_hist');
-    if (h) S.history = JSON.parse(h).slice(0,100);
+    if (h) {
+      S.history = JSON.parse(h).slice(0,100).map(rec => ({
+        outcome:'waiting', tp2: null, ts: Date.now(), closedAt: null,
+        ...rec
+      }));
+    }
     renderHistory();
   } catch {}
 }
@@ -831,6 +890,7 @@ async function connectAPI() {
       S.connected = true;
       setStatus('live','Live · ' + prov);
       toast('✅ Terhubung! Mengambil data...','i');
+      startPriceTicker(); // start 10s price ticker
       await refreshAll();
     } else {
       setStatus('','Invalid key / quota limit');
@@ -1509,27 +1569,53 @@ function updateCard(tf, ind, smc, fvg, sr, score, bias, entry) {
 }
 
 // ===================================================
-// ENTRY SUMMARY
+// ENTRY SUMMARY — with live signal status per card
 // ===================================================
 function updateEntrySummary() {
   const grid = document.getElementById('entrySummaryGrid');
   if (!grid) return;
+  const price = S.price;
+
   const entries = TFS.map(tf => {
     const d = S.data[tf.id];
     if (!d) return null;
-    return { tf: tf.id, ...d.entry, bias: d.bias, score: d.score };
+    // Compute live signal status using current price
+    const sigStat = computeSignalValidity(d.entry, price);
+    return { tf: tf.id, ...d.entry, bias: d.bias, score: d.score, sigStat };
   }).filter(Boolean);
-  if (!entries.length) { grid.innerHTML = '<div style="padding:10px;font-size:10px;color:var(--text3);text-align:center">Belum ada data...</div>'; return; }
 
-  const active = entries.filter(e => e.dir !== 'WAIT');
-  const buys = active.filter(e => e.dir === 'BUY').length;
-  const sells = active.filter(e => e.dir === 'SELL').length;
-  const cEl = document.getElementById('entryAliveCount');
-  if (cEl) cEl.innerHTML = `<span style="color:var(--bull)">▲${buys}</span> <span style="color:var(--bear)">▼${sells}</span> <span style="color:var(--neutral)">–${entries.length-active.length}</span>`;
+  if (!entries.length) {
+    grid.innerHTML = '<div style="padding:10px;font-size:10px;color:var(--text3);text-align:center">Belum ada data...</div>';
+    return;
+  }
+
+  // Update header counts
+  const active  = entries.filter(e => e.dir !== 'WAIT');
+  const buys    = active.filter(e => e.dir === 'BUY').length;
+  const sells   = active.filter(e => e.dir === 'SELL').length;
+  const cEl     = document.getElementById('entryAliveCount');
+  if (cEl) cEl.innerHTML =
+    `<span style="color:var(--bull)">▲${buys}</span> ` +
+    `<span style="color:var(--bear)">▼${sells}</span> ` +
+    `<span style="color:var(--neutral)">–${entries.length-active.length}</span>`;
+
+  // Update status summary bar counts
+  const statCounts = { waiting:0, running:0, tp1hit:0, tp2hit:0, slhit:0, invalid:0 };
+  entries.forEach(e => { if (e.sigStat) statCounts[e.sigStat.status] = (statCounts[e.sigStat.status]||0)+1; });
+  ['Running','Waiting','Tp1','Tp2','Sl','Invalid'].forEach(k => {
+    const el = document.getElementById('ssb'+k);
+    if (el) el.textContent = statCounts[k.toLowerCase().replace('tp1','tp1hit').replace('tp2','tp2hit').replace('sl','slhit')] || 0;
+  });
+  // Fix key mapping
+  document.getElementById('ssbRunning').textContent = statCounts.running || 0;
+  document.getElementById('ssbWaiting').textContent = statCounts.waiting || 0;
+  document.getElementById('ssbTp1').textContent     = statCounts.tp1hit  || 0;
+  document.getElementById('ssbTp2').textContent     = statCounts.tp2hit  || 0;
+  document.getElementById('ssbSl').textContent      = statCounts.slhit   || 0;
+  document.getElementById('ssbInvalid').textContent = statCounts.invalid  || 0;
 
   // #24: update confluence traffic lights
   const lights = document.querySelectorAll('#cfLights .cf-light');
-  const dominant = buys >= sells ? 'buy' : 'sell';
   entries.forEach((e,i) => {
     if (!lights[i]) return;
     lights[i].className = 'cf-light ' + (e.dir==='BUY'?'on-buy':e.dir==='SELL'?'on-sell':'off');
@@ -1543,14 +1629,73 @@ function updateEntrySummary() {
 
   grid.innerHTML = entries.map(e => {
     const ib = e.dir==='BUY', is = e.dir==='SELL';
-    const dirCls = ib?'buy':is?'sell':'wait';
-    const cardCls = ib?'es-buy':is?'es-sell':'es-wait';
+    const dirCls  = ib?'buy':is?'sell':'wait';
     const confCls = e.conf==='HIGH'?'chigh':e.conf==='MED'?'cmed':'clow';
     const biasCls = e.bias.includes('BULL')?'bc':e.bias.includes('BEAR')?'rc':'nc';
-    const scoreStr = (e.score>0?'+':'')+e.score;
-    const detId = `esd-${e.tf}`;
+    const scoreStr= (e.score>0?'+':'')+e.score;
+    const detId   = `esd-${e.tf}`;
+    const ss      = e.sigStat;
+
+    // Card border color based on status
+    const statusBorderMap = {
+      waiting:'var(--gold)', running:'var(--accent)',
+      tp1hit:'var(--bull)', tp2hit:'#00ff9d', slhit:'var(--bear)', invalid:'var(--neutral)',
+    };
+    const cardBorder = (ib||is) && ss ? `border-left:3px solid ${statusBorderMap[ss.status]||'var(--neutral)'}` : `border-left:3px solid var(--neutral)`;
+
+    // Status badge
+    let statusHtml = '';
+    if ((ib||is) && ss) {
+      const sCfg = {
+        waiting: { icon:'⏳', label:'WAITING',  cls:'waiting' },
+        running: { icon:'🔵', label:'RUNNING',  cls:'running' },
+        tp1hit:  { icon:'✅', label:'TP1 HIT',  cls:'tp1hit'  },
+        tp2hit:  { icon:'🏆', label:'TP2 HIT',  cls:'tp2hit'  },
+        slhit:   { icon:'❌', label:'SL HIT',   cls:'slhit'   },
+        invalid: { icon:'⚠️', label:'INVALID',  cls:'invalid' },
+      }[ss.status] || { icon:'—', label:'?', cls:'invalid' };
+      statusHtml = `<span class="sig-status ${sCfg.cls}"><div class="status-dot"></div>${sCfg.label}</span>`;
+    } else if (e.dir==='WAIT') {
+      statusHtml = `<span class="sig-status invalid"><div class="status-dot"></div>NO SIGNAL</span>`;
+    }
+
+    // Progress row
+    let progressHtml = '';
+    if (ss && ss.status === 'running' && ss.progress > 0) {
+      const pColor = ib ? 'var(--bull)' : 'var(--bear)';
+      progressHtml = `
+        <div class="es-status-row">
+          <span class="es-dist">Progress to TP1</span>
+          <div class="es-progress">
+            <div class="es-progress-fill" style="width:${ss.progress}%;background:${pColor}"></div>
+          </div>
+          <span class="es-dist" style="color:${pColor}">${ss.progress}%</span>
+          ${ss.pnl!==null?`<span class="es-dist" style="color:${ss.pnl>=0?'var(--bull)':'var(--bear)'};font-weight:700">${ss.pnl>=0?'+':''}${ss.pnl.toFixed(1)}pts</span>`:''}
+        </div>`;
+    } else if (ss && ss.status === 'waiting' && price && e.entry) {
+      const dist = Math.abs(price - e.entry);
+      progressHtml = `
+        <div class="es-status-row">
+          <span class="es-dist">Dist. to entry</span>
+          <span class="es-dist" style="color:var(--gold);font-weight:700">${dist.toFixed(1)} pts</span>
+        </div>`;
+    } else if (ss && ss.status === 'invalid') {
+      progressHtml = `
+        <div class="es-status-row">
+          <span class="es-dist" style="color:var(--neutral)">⚠️ Price moved away from entry zone — signal no longer valid</span>
+        </div>`;
+    } else if (ss && (ss.status==='tp1hit'||ss.status==='tp2hit'||ss.status==='slhit')) {
+      const outcome = ss.status==='tp2hit'?'TP2 Reached 🏆':ss.status==='tp1hit'?'TP1 Reached ✅':'Stop Loss Hit ❌';
+      const oc = ss.status.includes('tp')?'var(--bull)':'var(--bear)';
+      progressHtml = `
+        <div class="es-status-row">
+          <span class="es-dist" style="color:${oc};font-weight:700">${outcome}</span>
+          ${ss.pnl!==null?`<span class="es-dist" style="color:${ss.pnl>=0?'var(--bull)':'var(--bear)'};font-weight:700;margin-left:auto">${ss.pnl>=0?'+':''}${ss.pnl.toFixed(1)} pts</span>`:''}
+        </div>`;
+    }
+
     return `
-      <div class="es-card ${cardCls}">
+      <div class="es-card" style="${cardBorder}">
         <div class="es-top">
           <div class="es-tf">${e.tf}</div>
           <div style="font-size:13px">${ib?'📈':is?'📉':'⏳'}</div>
@@ -1558,22 +1703,31 @@ function updateEntrySummary() {
           ${ib||is?`<div class="es-conf ${confCls}">${e.conf}</div>`:''}
           <div class="es-bias"><span class="${biasCls}" style="font-weight:700">${e.bias}</span> <span style="color:var(--text3)">(${scoreStr})</span></div>
           ${e.rr?`<div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text2)">1:${e.rr}</div>`:''}
-          <!-- #17: Collapsible -->
+          ${statusHtml}
           <button class="es-collapse-btn" onclick="toggleESDetails('${detId}')">▾</button>
         </div>
+        ${progressHtml}
         <div class="es-details expanded" id="${detId}">
           ${ib||is?`
           <div class="es-levels">
             <div class="esl"><div class="esl-lbl">Entry</div><div class="esl-val" style="color:${ib?'var(--bull)':'var(--bear)'}">${e.entry.toFixed(2)}</div></div>
             <div class="esl"><div class="esl-lbl">SL</div><div class="esl-val" style="color:var(--bear)">${e.sl.toFixed(2)}</div><div class="esl-rr">-${Math.abs(e.entry-e.sl).toFixed(1)}</div></div>
             <div class="esl"><div class="esl-lbl">TP1</div><div class="esl-val" style="color:var(--bull)">${e.tp1.toFixed(2)}</div><div class="esl-rr">+${Math.abs(e.tp1-e.entry).toFixed(1)}</div></div>
-            <div class="esl"><div class="esl-lbl">TP2</div><div class="esl-val" style="color:var(--bull)">${e.tp2.toFixed(2)}</div><div class="esl-rr">+${Math.abs(e.tp2-e.entry).toFixed(1)}</div></div>
+            <div class="esl"><div class="esl-lbl">TP2</div><div class="esl-val" style="color:var(--bull)">${e.tp2?.toFixed(2)||'—'}</div>${e.tp2?`<div class="esl-rr">+${Math.abs(e.tp2-e.entry).toFixed(1)}</div>`:''}</div>
           </div>
           <div class="es-reason">📋 ${e.reasoning}</div>`
           :`<div style="padding:4px 9px 6px;font-size:8px;color:var(--text2)">${e.reasoning}</div>`}
         </div>
       </div>`;
   }).join('');
+}
+
+// Core function: compute signal validity status for a live entry
+function computeSignalValidity(entry, price) {
+  if (!price || !entry || entry.dir === 'WAIT') return null;
+  const { dir, entry: ep, sl, tp1, tp2 } = entry;
+  if (!ep || !sl || !tp1) return null;
+  return getSignalStatus({ dir, entry: ep, sl, tp1, tp2, outcome: 'waiting' }, price);
 }
 
 function toggleESDetails(id) {
@@ -1623,6 +1777,10 @@ function updatePriceBar(p) {
     el.textContent = (d>=0?'+':'')+d.toFixed(2)+' ('+pc+'%)';
     el.className = 'hprice-chg '+(d>0?'cup':d<0?'cdn':'cfl');
   }
+  // Re-evaluate all open signal outcomes with new price
+  updateHistoryOutcomes(p);
+  // Also refresh entry summary status badges (lightweight, no API call)
+  if (Object.keys(S.data).length > 0) updateEntrySummary();
 }
 
 // ===================================================
@@ -1954,7 +2112,7 @@ function checkAlert(tf, bias, ind, entry) {
   }
   // New BUY or SELL signal — log to history (#25)
   if (entry && (entry.dir==='BUY'||entry.dir==='SELL') && prev !== bias) {
-    addHistory(tf.id, entry.dir, entry.entry, entry.sl, entry.tp1, entry.conf);
+    addHistory(tf.id, entry.dir, entry.entry, entry.sl, entry.tp1, entry.tp2, entry.conf);
   }
   if (ind.rsi > 75) { addAlert('⚠️', `<strong>${tf.id}</strong> RSI Overbought: ${ind.rsi.toFixed(1)}`); playBeep(); }
   if (ind.rsi < 25) { addAlert('⚠️', `<strong>${tf.id}</strong> RSI Oversold: ${ind.rsi.toFixed(1)}`); playBeep(); }
@@ -1976,28 +2134,188 @@ function renderAlerts() {
 }
 function clearAlerts() { S.alerts=[]; renderAlerts(); }
 
-// #25: Signal history
-function addHistory(tf, dir, entry, sl, tp1, conf) {
+// #25: Signal history — now stores tp2, entryTs, outcome
+function addHistory(tf, dir, entry, sl, tp1, tp2, conf) {
+  // Don't double-add same signal for same TF within 60s
+  const last = S.history.find(h => h.tf === tf && h.dir === dir);
+  if (last && (Date.now() - last.ts) < 60000) return;
+
   const now = new Date();
-  S.history.unshift({ tf, dir, entry, sl, tp1, conf, time: now.toLocaleTimeString('id-ID'), date: now.toLocaleDateString('id-ID') });
+  const rec = {
+    tf, dir, entry, sl, tp1, tp2: tp2||null, conf,
+    time: now.toLocaleTimeString('id-ID'),
+    date: now.toLocaleDateString('id-ID'),
+    ts: now.getTime(),
+    outcome: 'waiting', // waiting | running | tp1hit | tp2hit | slhit | invalid
+    peakPrice: entry,   // track furthest favorable price
+    closedAt: null,
+  };
+  S.history.unshift(rec);
   if (S.history.length > 100) S.history.pop();
-  try { localStorage.setItem('xau_hist', JSON.stringify(S.history.slice(0,100))); } catch {}
+  saveHistory();
   renderHistory();
 }
+
+// Compute live status for a history record based on current price
+function getSignalStatus(h, price) {
+  if (!price || !h.entry) return { status: h.outcome || 'waiting', pnl: null, progress: 0 };
+
+  const isBuy  = h.dir === 'BUY';
+  const range  = Math.abs(h.tp1 - h.entry); // SL to TP1 range reference
+
+  // If outcome already closed, return that
+  if (['tp1hit','tp2hit','slhit'].includes(h.outcome)) {
+    let pnlPts = 0;
+    if (h.outcome === 'tp1hit') pnlPts = isBuy ? (h.tp1 - h.entry) : (h.entry - h.tp1);
+    if (h.outcome === 'tp2hit') pnlPts = isBuy ? (h.tp2 - h.entry) : (h.entry - h.tp2);
+    if (h.outcome === 'slhit')  pnlPts = isBuy ? (h.sl  - h.entry) : (h.entry - h.sl);
+    return { status: h.outcome, pnl: pnlPts, progress: 100, closed: true };
+  }
+
+  // Check hits against current live price
+  if (isBuy) {
+    if (h.tp2 && price >= h.tp2) return { status:'tp2hit', pnl: h.tp2 - h.entry, progress:100 };
+    if (price >= h.tp1)          return { status:'tp1hit', pnl: h.tp1 - h.entry, progress:100 };
+    if (price <= h.sl)           return { status:'slhit',  pnl: h.sl  - h.entry, progress:0   };
+  } else {
+    if (h.tp2 && price <= h.tp2) return { status:'tp2hit', pnl: h.entry - h.tp2, progress:100 };
+    if (price <= h.tp1)          return { status:'tp1hit', pnl: h.entry - h.tp1, progress:100 };
+    if (price >= h.sl)           return { status:'slhit',  pnl: h.entry - h.sl,  progress:0   };
+  }
+
+  // Check if entry was touched (running) vs still waiting
+  const distFromEntry = isBuy ? (price - h.entry) : (h.entry - price);
+  const validThresh   = h.entry * S.signalValidPct;
+
+  if (distFromEntry > 0) {
+    // Price moved strictly in our favor past entry → running
+    // Progress: how far between entry and TP1
+    const prog = range > 0 ? Math.min(Math.round(Math.abs(distFromEntry) / range * 100), 99) : 0;
+    return { status:'running', pnl: distFromEntry, progress: prog };
+  } else if (distFromEntry === 0 || Math.abs(distFromEntry) <= validThresh) {
+    // Price exactly at entry OR very close — still waiting for clean entry trigger
+    return { status:'waiting', pnl: null, progress: 0 };
+  } else {
+    // Price moved too far against entry zone without triggering → invalid
+    return { status:'invalid', pnl: distFromEntry, progress: 0 };
+  }
+}
+
+// Update outcome for all open history records based on current price
+function updateHistoryOutcomes(price) {
+  if (!price) return;
+  let changed = false;
+  S.history.forEach(h => {
+    if (['tp1hit','tp2hit','slhit'].includes(h.outcome)) return; // already closed
+    const { status } = getSignalStatus(h, price);
+    if (status !== h.outcome) {
+      h.outcome = status;
+      if (['tp1hit','tp2hit','slhit'].includes(status)) {
+        h.closedAt = new Date().toLocaleTimeString('id-ID');
+        // Fire alert + beep for hits
+        const emoji = status==='tp2hit'?'🏆':status==='tp1hit'?'✅':'❌';
+        const msg = status==='slhit' ? `SL Hit` : status==='tp1hit' ? `TP1 Hit` : `TP2 Hit 🏆`;
+        addAlert(emoji, `<strong>${h.tf} ${h.dir}</strong> @ ${h.entry?.toFixed(2)} → <strong style="color:${status.includes('tp')?'var(--bull)':'var(--bear)'}">${msg}</strong>`);
+        toast(`${emoji} ${h.tf} ${h.dir}: ${msg}`, status.includes('tp')?'b':'r');
+        playBeep();
+      }
+      changed = true;
+    }
+  });
+  if (changed) { saveHistory(); renderHistory(); }
+}
+
+function saveHistory() {
+  try { localStorage.setItem('xau_hist', JSON.stringify(S.history.slice(0,100))); } catch {}
+}
+
 function renderHistory() {
   const el = document.getElementById('histList');
   if (!el) return;
-  el.innerHTML = S.history.length
-    ? S.history.slice(0,30).map(h=>`
-        <div class="hist-row">
-          <div class="hist-tf">${h.tf}</div>
-          <div class="hist-dir" style="color:${h.dir==='BUY'?'var(--bull)':'var(--bear)'}">${h.dir}</div>
-          <div class="hist-price">${h.entry?.toFixed(2)||'—'} → SL:${h.sl?.toFixed(2)||'—'}</div>
-          <div class="hist-time">${h.date} ${h.time}</div>
-        </div>`).join('')
-    : `<div class="hist-row"><span style="color:var(--text3);font-size:10px">Belum ada sinyal...</span></div>`;
+  const filter = document.getElementById('histFilter')?.value || 'all';
+  const price  = S.price;
+
+  let rows = S.history;
+  if (filter !== 'all') rows = rows.filter(h => {
+    const { status } = getSignalStatus(h, price);
+    return status === filter;
+  });
+
+  if (!rows.length) {
+    el.innerHTML = `<div class="hist-row" style="justify-content:center"><span style="color:var(--text3);font-size:10px">${filter==='all'?'Belum ada sinyal...':'Tidak ada sinyal '+filter}</span></div>`;
+    return;
+  }
+
+  el.innerHTML = rows.slice(0,40).map(h => {
+    const { status, pnl, progress, closed } = getSignalStatus(h, price);
+    const isBuy = h.dir === 'BUY';
+
+    // Status badge config
+    const statusCfg = {
+      waiting: { icon:'⏳', label:'WAITING',  cls:'waiting' },
+      running: { icon:'🔵', label:'RUNNING',  cls:'running' },
+      tp1hit:  { icon:'✅', label:'TP1 HIT',  cls:'tp1hit'  },
+      tp2hit:  { icon:'🏆', label:'TP2 HIT',  cls:'tp2hit'  },
+      slhit:   { icon:'❌', label:'SL HIT',   cls:'slhit'   },
+      invalid: { icon:'⚠️', label:'INVALID',  cls:'invalid' },
+    }[status] || { icon:'—', label:'—', cls:'invalid' };
+
+    // PnL display
+    let pnlHtml = '';
+    if (pnl !== null) {
+      const pnlColor = pnl >= 0 ? 'var(--bull)' : 'var(--bear)';
+      const pnlSign  = pnl >= 0 ? '+' : '';
+      pnlHtml = `<span class="hist-pnl" style="color:${pnlColor}">${pnlSign}${pnl.toFixed(1)} pts</span>`;
+    }
+
+    // Progress bar (only for running)
+    let progressHtml = '';
+    if (status === 'running' && progress > 0) {
+      progressHtml = `<div class="es-progress" style="margin-top:3px"><div class="es-progress-fill" style="width:${progress}%;background:${isBuy?'var(--bull)':'var(--bear)'}"></div></div>`;
+    }
+
+    // Distance to key levels
+    let distHtml = '';
+    if (price && h.entry && !closed) {
+      const toTP1 = isBuy ? (h.tp1 - price) : (price - h.tp1);
+      const toSL  = isBuy ? (price - h.sl)  : (h.sl - price);
+      const tp1Color = toTP1 >= 0 ? 'var(--bull)' : 'var(--bear)';
+      const slColor  = toSL  >= 0 ? 'var(--neutral)' : 'var(--bear)';
+      distHtml = `<div class="hist-levels">
+        <span class="hist-lv"><b style="color:${tp1Color}">→TP1 ${toTP1>=0?'+':''}${toTP1.toFixed(1)}</b></span>
+        <span class="hist-lv"><b style="color:${slColor}">SL ${toSL>=0?'+':''}${toSL.toFixed(1)}</b></span>
+      </div>`;
+    }
+
+    return `<div class="hist-row">
+      <div class="hist-tf">${h.tf}</div>
+      <div class="hist-dir" style="color:${isBuy?'var(--bull)':'var(--bear)'}">${h.dir}</div>
+      <div class="hist-body">
+        <div class="hist-price">
+          Entry <span>${h.entry?.toFixed(2)||'—'}</span>
+          &nbsp;SL <span style="color:var(--bear)">${h.sl?.toFixed(2)||'—'}</span>
+          &nbsp;TP1 <span style="color:var(--bull)">${h.tp1?.toFixed(2)||'—'}</span>
+          ${h.tp2?`&nbsp;TP2 <span style="color:#00ff9d">${h.tp2.toFixed(2)}</span>`:''}
+        </div>
+        ${distHtml}
+        ${progressHtml}
+        <div class="hist-footer">
+          <div class="hist-time">${h.date} ${h.time}${h.closedAt?' → '+h.closedAt:''}</div>
+          ${pnlHtml}
+        </div>
+      </div>
+      <div class="sig-status ${statusCfg.cls}">
+        <div class="status-dot"></div>${statusCfg.label}
+      </div>
+    </div>`;
+  }).join('');
 }
-function clearHistory() { S.history=[]; try{localStorage.removeItem('xau_hist');}catch{} renderHistory(); }
+
+function clearHistory() {
+  S.history = [];
+  try { localStorage.removeItem('xau_hist'); } catch {}
+  renderHistory();
+}
 
 // #26: Sound alert
 function playBeep() {
@@ -2011,6 +2329,29 @@ function playBeep() {
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.4);
     o.start(); o.stop(ctx.currentTime+0.4);
   } catch {}
+}
+
+// ===================================================
+// LIVE PRICE TICKER — polls every 10s independently
+// Updates signal status without full data refresh
+// ===================================================
+let priceTickerTimer = null;
+
+function startPriceTicker() {
+  stopPriceTicker();
+  priceTickerTimer = setInterval(async () => {
+    if (!S.apiKey || !S.connected) return;
+    try {
+      const price = await fetchPrice();
+      if (price && price !== S.price) {
+        updatePriceBar(price); // triggers updateHistoryOutcomes + updateEntrySummary
+      }
+    } catch {}
+  }, 10000); // every 10 seconds
+}
+
+function stopPriceTicker() {
+  if (priceTickerTimer) { clearInterval(priceTickerTimer); priceTickerTimer = null; }
 }
 
 // ===================================================
